@@ -1,0 +1,44 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Bilddaten (Quell- und generierte Ordner)
+Data/
+Data_testset/
+real_data/
+real_data_phash/
+real_data_whash/
+real_data_exif/
+clip_ergebnisse
+filtered_stage1/
+selected_stage2/
+berge/
+YFCC100M/
+stage1_real_data_phash.csv
+stage1_real_data_whash.csv
+top3/
+test_out/
+
+# Pipeline-Ausgaben
+out/
+.cache/
+uploads/
+
+# Projektzustand der Oberfläche: enthält die Stilprobe und — wichtiger —
+# biometrische Gesichts-Embeddings. Gehört unter keinen Umständen ins Repository.
+.projekt/
+*.db
+diary.md
+diary.html
+stage2_selection.json
+
+# Belege der Läufe für BEFUNDE.md (Tagebuchtexte, Auswahl-JSON, Stage-1-Report).
+# Enthält keine Bilder, aber die Beschreibungen privater Fotos — bleibt lokal.
+ergebnisse/

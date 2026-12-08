@@ -1,0 +1,69 @@
+[project]
+name = "bachelorarbeit"
+version = "0.2.0"
+description = "Pipeline zur automatisierten Analyse und narrativen Aufbereitung von Bildkollektionen"
+readme = "README.md"
+requires-python = ">=3.13"
+
+# Stage 1 (Filter + Deduplizierung) kommt mit diesen Paketen aus — klassische CV, kein Modell.
+dependencies = [
+    "opencv-python>=4.10",
+    "pillow>=10.0",
+    "imagehash>=4.3",
+    "tqdm>=4.66",
+    "numpy>=1.26",
+    "seaborn>=0.13.2",
+    "graphviz>=0.21",
+]
+
+[project.optional-dependencies]
+# Stage 2: CLIP-Embeddings für die Auswahl und für die Offline-Captions.
+stage2 = [
+    "torch>=2.2",
+    "torchvision>=0.17",
+    "openai-clip>=1.0",
+    # Average-Linkage-Clustering. Ersetzt eine frühere Eigenimplementierung, die bei
+    # 200–4000 Punkten identische Labels lieferte und nicht schneller war (siehe
+    # pipeline/cluster.py). Der Import liegt in der Funktion, das Modul lädt also
+    # weiterhin ohne scikit-learn.
+    "scikit-learn>=1.4",
+    # Softmax über die Ähnlichkeitswerte (pipeline/clipmodel.py). Kam bisher nur
+    # transitiv über scikit-learn herein, wird dort aber auf Modulebene importiert.
+    "scipy>=1.12",
+]
+# Das lokale LLM-Backend (Default) braucht KEIN Paket: pipeline/localllm.py spricht
+# HTTP mit urllib aus der Standardbibliothek. Nötig ist nur ein laufender Modellserver
+# (Ollama oder OpenAI-kompatibel), siehe README. Einen Cloud-Pfad gibt es nicht.
+#
+# Ortsbestimmung: GeoCLIP sagt Koordinaten voraus und macht damit die Kandidatenliste
+# für die Wahrzeichenerkennung klein. Genutzt werden nur die im Paket mitgelieferten
+# Gewichte (MLP + Ortsencoder) auf den CLIP-Embeddings aus stage2 — GeoCLIPs eigener
+# Bildencoder bleibt ungeladen, deshalb wird zur Laufzeit nichts nachgeladen.
+geo = [
+    "geoclip>=1.2",
+    # Bezug des Gazetteers (visheratin/google_landmarks_places) über Hugging Face,
+    # siehe pipeline/geolocate.py.
+    "datasets>=2.19",
+]
+# Auswertung gegen den YFCC100M-Prüfstein (BEFUNDE.md O). h5py liest die von Menschen
+# erstellten Zusammenfassungen, die als MATLAB-7.3-Dateien (= HDF5) vorliegen. Nur für
+# tools/yfcc_human_eval.py nötig, die Pipeline selbst braucht es nicht.
+eval = [
+    "h5py>=3.10",
+]
+# Streamlit-Oberfläche: streamlit run ui/app.py
+ui = [
+    "streamlit>=1.40",
+]
+# Gesichtserkennung über insightface (ArcFace über onnxruntime, kein dlib-Kompilat
+# nötig); die Modellgewichte lädt es beim ersten Lauf selbst nach. Ein zweites Backend
+# gab es und ist entfernt — siehe pipeline/faces.py.
+faces = [
+    "insightface>=0.7",
+    "onnxruntime>=1.17",
+]
+# Der Projekt-Store (Stilprobe, Personen) nutzt sqlite3 aus der Standardbibliothek
+# und das Clustering nur numpy — beides braucht keine zusätzlichen Pakete.
+all = [
+    "bachelorarbeit[stage2,geo,ui,faces]",
+]
